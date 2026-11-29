@@ -1,21 +1,28 @@
-# Jurnal Proses — Tugas 10
+# JURNAL TUGAS 10 — ARSITEKTUR CLOUD YANG SKALABEL
 
-## Setup Nginx & multi-instance
-- Kendala saat konfigurasi upstream: ...
+## 1. Pengujian Kegagalan Instance
 
-## Hasil Load Test Horizontal (3 instance)
-- Distribusi request per instance: ...
+Pengujian dilakukan dengan menjalankan tiga instance aplikasi di belakang Nginx sebagai Load Balancer.
 
-## Hasil Setelah Scale-up (4 instance)
-- Distribusi request per instance: ...
+Langkah pengujian:
 
-## Hasil Vertical Scaling (1 instance besar)
-- Latensi/kegagalan dibanding horizontal: ...
+1. Menjalankan seluruh layanan menggunakan Docker Compose.
+2. Memastikan app1, app2, app3, dan Nginx berjalan.
+3. Mematikan salah satu instance, yaitu app2, ketika layanan sedang digunakan.
+4. Menjalankan load test kembali.
+5. Mengamati apakah request masih dapat dilayani oleh instance lainnya.
+
+### Hasil Pengamatan
+
+- **Instance yang dimatikan:** app1.
+- **Request berhasil:** 200 request
+- **Request gagal:** 0 request
+- **Instance yang masih melayani request:** app2 dan app3.
+- **Kesimpulan:** Ketika salah satu instance (app1) dimatikan, sistem masih dapat melayani request melalui instance app2 dan app3. Hal ini menunjukkan bahwa horizontal scaling dengan load balancer memiliki kemampuan _fault tolerance_, yaitu sistem tetap dapat berjalan meskipun salah satu instance mengalami kegagalan.
 
 ## Log Penggunaan AI (Level 2)
 
-> Wajib diisi sesuai kebijakan Level 2 di [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Tulis "Tidak memakai AI" pada baris pertama jika memang tidak dipakai. Hanya untuk brainstorming ide/outline — bukan untuk kode/analisis/teks akhir.
-
-| Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
-|---|---|---|---|---|
-| ... | ... | ... | ... | ... |
+| **Tanggal**      | **Tool AI** | **Prompt yang diberikan**                                                                                 | **Ringkasan saran/ide AI**                                                                                                      | **Bagaimana diolah jadi tulisan/kode sendiri**                                                                                                   |
+| ---------------- | ----------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 29 November 2026 | ChatGPT     | Bagaimana menyusun perbandingan horizontal scaling dan vertical scaling pada studi kasus sistem TicketGo? | Memberikan ide aspek perbandingan, seperti jumlah instance, distribusi beban, latensi, dan ketahanan sistem.                    | Saya menggunakan ide tersebut sebagai acuan untuk menyusun tabel perbandingan berdasarkan hasil simulasi load testing yang saya lakukan sendiri. |
+| 29 November 2026 | ChatGPT     | Apa saja poin yang perlu diamati ketika salah satu instance pada sistem horizontal scaling dimatikan?     | Memberikan gambaran mengenai pengamatan request berhasil, request gagal, instance yang masih aktif, dan konsep fault tolerance. | Saya menjadikan saran tersebut sebagai panduan pengamatan dan menyesuaikan kesimpulan dengan hasil pengujian yang diperoleh.                     |

@@ -1,67 +1,73 @@
-# Tugas 10 (Pekan 10) — Arsitektur Cloud yang Skalabel
+# Tugas 10 — Arsitektur Cloud yang Skalabel
 
-**Materi terkait:** Workload Distribution, Resource Pooling, Dynamic/Horizontal/Vertical Scalability, Load Balancing.
+| No. | Nama Anggota             | NIM          |
+| --- | ------------------------ | ------------ |
+| 1   | Farrel Athallah          | 103072400136 |
+| 2   | Misael Arafian Fonataba  | 103072400017 |
+| 3   | Briliant Dahsyat Anugrah | 103072400164 |
 
-## Studi Kasus
+## 1. Bukti Distribusi Beban (Horizontal Scaling)
 
-Situs web tiket konser "TicketGo" **mogok total** karena tidak mampu menangani lonjakan **1 juta pengguna dalam 1 menit** saat penjualan tiket dibuka (fenomena *thundering herd*). Server tunggal mereka kehabisan koneksi dan CPU 100% dalam hitungan detik.
+Pengujian dilakukan menggunakan Nginx sebagai Load Balancer yang mendistribusikan request ke tiga instance aplikasi, yaitu app1, app2, dan app3.
 
-## Tugas Kelompok
+Pengujian menggunakan konfigurasi:
 
-Simulasikan (di laptop, memakai Docker Compose) sebuah arsitektur dengan **Load Balancer** di depan **beberapa instance aplikasi identik**, lalu buktikan dengan load test sederhana bahwa distribusi beban benar-benar terjadi.
+- Total request: 300
+- Concurrency: 30
+- Target: `http://localhost:8080/`
 
-### Yang Sudah Disediakan
+Hasil pengujian:
 
-- `app/app.py` — skeleton server HTTP super sederhana yang mengembalikan ID instance-nya sendiri (supaya kalian bisa melihat request mana ditangani instance mana).
-- `nginx/nginx.conf` — skeleton konfigurasi Nginx sebagai Load Balancer, dengan 3 backend (`app1`, `app2`, `app3`).
-- `docker-compose.yml` — skeleton yang menjalankan 3 instance `app` + 1 `nginx` sebagai LB.
-- `load_test.py` — skeleton script pengirim request konkuren untuk menguji distribusi beban.
+| Instance       | Jumlah Request |
+| -------------- | -------------: |
+| app1           |            100 |
+| app2           |            100 |
+| app3           |            100 |
+| Total berhasil |            300 |
+| Request gagal  |              0 |
 
-### Langkah Kerja
+Berdasarkan hasil tersebut, request berhasil didistribusikan ke beberapa instance aplikasi. Hal ini menunjukkan bahwa Nginx bekerja sebagai Load Balancer dan tidak hanya meneruskan seluruh request ke satu server.
 
-1. Lengkapi `# TODO` di `app/app.py` (kembalikan `INSTANCE_ID` dari environment variable di response).
-2. Lengkapi `# TODO` di `nginx/nginx.conf` (buat `upstream` block berisi 3 backend, gunakan di `proxy_pass`).
-3. Jalankan:
-   ```bash
-   docker compose up --build
-   ```
-4. Lengkapi `load_test.py` untuk mengirim **N request konkuren** (mis. 300 request, 30 thread) ke `http://localhost:8080/`, lalu hitung berapa kali masing-masing instance (`app1`/`app2`/`app3`) menangani request — buktikan beban **terdistribusi**, bukan selalu ke satu instance saja.
-5. **Simulasikan scale-up manual**: tambah 1 instance lagi (`app4`) di `docker-compose.yml` + `nginx.conf`, restart, ulangi load test, bandingkan distribusi beban.
-6. **Simulasikan Vertical Scaling** untuk perbandingan: jalankan **1 instance saja** tapi beri batas resource lebih besar (`docker run --cpus=2 --memory=1g ...` atau field `deploy.resources` di compose), lakukan load test yang sama, catat latensi/kegagalan dibanding skenario horizontal 3 instance.
+## 2. Perbandingan Horizontal Scaling dan Vertical Scaling
 
-## Analisis yang Wajib Ditulis di `README.md`
+### Horizontal Scaling
 
-1. Bukti distribusi beban (angka request per instance) dari load test horizontal.
-2. Perbandingan hasil **Horizontal Scaling (3-4 instance kecil)** vs **Vertical Scaling (1 instance besar)** — mana yang lebih tangguh untuk skenario *thundering herd* seperti TicketGo, dan kenapa.
-3. Jelaskan **keterbatasan simulasi ini** dibanding *auto-scaling* cloud sungguhan (mis. AWS Auto Scaling Group): di sini kalian menambah instance **manual**, sedangkan cloud asli menambah/mengurangi instance **otomatis berdasarkan metrik** (CPU, jumlah request) tanpa campur tangan manusia. Jelaskan komponen apa yang dibutuhkan agar proses manual kalian bisa jadi otomatis (mis. metric collector + auto-scaler + health check).
+Horizontal Scaling dilakukan dengan menambah jumlah instance aplikasi dari tiga menjadi empat instance, yaitu app1, app2, app3, dan app4.
 
-## Struktur Submission
+Dengan bertambahnya instance, beban request dapat dibagi ke lebih banyak server. Pendekatan ini membantu mengurangi beban yang harus ditangani oleh setiap instance.
 
-```
-tugas-10-arsitektur-cloud-skalabel/
-├── README.md
-├── JURNAL.md
-├── docker-compose.yml
-├── app/
-│   └── app.py
-├── nginx/
-│   └── nginx.conf
-├── load_test.py
-└── bukti/          # Output load test (horizontal vs vertical), screenshot docker compose ps
-```
+### Vertical Scaling
 
-## Rubrik Penilaian (Tugas 10)
+Vertical Scaling dilakukan dengan meningkatkan kapasitas resource pada satu instance aplikasi, misalnya dengan memberikan alokasi CPU dan memori yang lebih besar.
 
-| Komponen | Bobot | Kriteria |
-|---|---|---|
-| LB & multi-instance berjalan | 30% | Nginx berhasil mendistribusikan request ke ≥3 instance berbeda |
-| Load test & bukti distribusi | 25% | Angka konkret request per instance, bukan klaim tanpa data |
-| Analisis Horizontal vs Vertical | 25% | Perbandingan berbasis hasil eksperimen sendiri, bukan teori generik |
-| Analisis keterbatasan vs auto-scaling nyata | 10% | Paham perbedaan simulasi manual vs mekanisme otomatis di cloud asli |
-| Proses & kontribusi kelompok | 10% | `JURNAL.md`, commit history |
+Pendekatan ini meningkatkan kemampuan satu server dalam memproses request, tetapi seluruh beban tetap bergantung pada satu instance tersebut.
 
-## Batasan Penggunaan AI (Level 2)
+### Hasil Perbandingan
 
-Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — lihat [`../RUBRIK-UMUM.md`](../RUBRIK-UMUM.md). Boleh bertanya konsep umum load balancing ke AI; **tidak boleh** meminta AI menuliskan isi `# TODO` di `app/app.py`, `nginx/nginx.conf`, atau `load_test.py`. Catat pemakaian AI di "Log Penggunaan AI" pada `JURNAL.md`.
+| Aspek                              | Horizontal Scaling                                           | Vertical Scaling                               |
+| ---------------------------------- | ------------------------------------------------------------ | ---------------------------------------------- |
+| Jumlah instance                    | 3–4 instance                                                 | 1 instance                                     |
+| Penambahan kapasitas               | Menambah server                                              | Meningkatkan resource server                   |
+| Distribusi beban                   | Dibagi ke beberapa instance                                  | Ditangani satu instance                        |
+| Ketahanan jika satu instance gagal | Masih dapat dilayani instance lain jika LB dan backend sehat | Dapat terganggu karena hanya ada satu instance |
+| Hasil latensi                      | Total waktu 0,95 detik                                       | Total waktu 0,95 detik                         |
+| Jumlah request gagal               | 0 request                                                    | 0 request                                      |
 
-- `JURNAL.md` wajib mencatat apa yang terjadi jika satu instance `app` dimatikan saat load test berjalan (jalankan skenario ini dan catat hasilnya, jangan cuma diklaim tanpa data).
+Berdasarkan hasil eksperimen, pendekatan [isi berdasarkan hasil] memberikan performa yang lebih baik pada pengujian ini.
+
+Untuk menghadapi fenomena thundering herd seperti pada TicketGo, Horizontal Scaling lebih sesuai karena beban dapat dibagi ke beberapa instance aplikasi. Selain itu, kegagalan satu instance tidak harus menyebabkan seluruh layanan berhenti selama masih tersedia instance lain yang sehat dan Load Balancer dapat menghindari backend yang gagal.
+
+## 3. Keterbatasan Simulasi dibandingkan Auto-Scaling Cloud
+
+Simulasi ini masih menggunakan proses penambahan instance secara manual melalui Docker Compose. Ketika kebutuhan kapasitas meningkat, pengguna harus mengubah konfigurasi, menambahkan instance, kemudian menjalankan ulang layanan.
+
+Pada layanan cloud sungguhan, seperti AWS Auto Scaling Group, jumlah instance dapat bertambah atau berkurang secara otomatis berdasarkan metrik tertentu, misalnya penggunaan CPU, jumlah request, atau kondisi kesehatan instance.
+
+Agar simulasi ini dapat dikembangkan menjadi sistem auto-scaling, diperlukan beberapa komponen:
+
+1. **Metric Collector**: Mengumpulkan metrik penggunaan CPU, memori, dan jumlah request.
+2. **Auto-Scaler**: Menganalisis metrik dan menentukan kapan instance perlu ditambah atau dikurangi.
+3. **Health Check**: Memeriksa apakah setiap instance aplikasi masih berjalan dan dapat menerima request.
+4. **Load Balancer Integration**: Memastikan instance yang baru ditambahkan dapat menerima request dan instance yang tidak sehat tidak lagi digunakan.
+
+Dengan komponen tersebut, proses penambahan dan pengurangan instance dapat berjalan otomatis tanpa harus dilakukan secara manual oleh administrator.

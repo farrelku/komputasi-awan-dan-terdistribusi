@@ -1,30 +1,28 @@
-version: "3.8"
-
 services:
   app1:
     build: ./app
+    container_name: app1
     environment:
-      - INSTANCE_ID=app1
-      - PORT=8000
+      INSTANCE_ID: app1
+      PORT: 8000
 
   app2:
     build: ./app
+    container_name: app2
     environment:
-      - INSTANCE_ID=app2
-      - PORT=8000
+      INSTANCE_ID: app2
+      PORT: 8000
 
   app3:
     build: ./app
+    container_name: app3
     environment:
-      - INSTANCE_ID=app3
-      - PORT=8000
-
-  # TODO: jika kalian melakukan simulasi scale-up (langkah 5 di README),
-  # tambahkan service "app4" di sini dengan pola yang sama, lalu tambahkan
-  # "server app4:8000;" ke upstream block di nginx/nginx.conf.
+      INSTANCE_ID: app3
+      PORT: 8000
 
   nginx:
     image: nginx:alpine
+    container_name: load_balancer
     ports:
       - "8080:80"
     volumes:
