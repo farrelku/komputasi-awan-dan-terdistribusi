@@ -6,11 +6,11 @@ Pengujian dilakukan dengan menjalankan tiga instance aplikasi di belakang Nginx 
 
 Langkah pengujian:
 
-1. Menjalankan seluruh layanan menggunakan Docker Compose.
-2. Memastikan app1, app2, app3, dan Nginx berjalan.
-3. Mematikan salah satu instance, yaitu app2, ketika layanan sedang digunakan.
-4. Menjalankan load test kembali.
-5. Mengamati apakah request masih dapat dilayani oleh instance lainnya.
+1. Menjalankan seluruh layanan menggunakan Docker Compose (`docker compose up -d`).
+2. Memastikan kontainer `app1`, `app2`, `app3`, dan `nginx` berstatus aktif (*running*).
+3. Menghentikan salah satu *instance*, yaitu `app1` (`docker compose stop app1`), saat layanan sedang berjalan.
+4. Menjalankan *load test* kembali untuk mengirimkan sejumlah *request* ke alamat *load balancer*.
+5. Mengamati distribusi *request* dan ketersediaan respons dari *instance* yang tersisa.
 
 ### Hasil Pengamatan
 
