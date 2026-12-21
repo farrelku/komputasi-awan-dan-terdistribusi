@@ -61,14 +61,17 @@ Penggunaan konfigurasi hardcoded menyebabkan aplikasi kurang fleksibel ketika di
 
 **Perbaikan 1:**
 
-Memindahkan seluruh konfigurasi tersebut ke environment variable menggunakan fungsi `os.getenv()`.
+Memindahkan konfigurasi tersebut agar dibaca dari environment variable menggunakan fungsi `os.getenv()`.
 
 Contoh implementasi pada `fixed_app.py`:
 
 ```python
 DATABASE_URL = os.getenv("DATABASE_URL")
 PAYMENT_API_KEY = os.getenv("PAYMENT_API_KEY")
-PAYMENT_API_URL = os.getenv("PAYMENT_API_URL")
+PAYMENT_API_URL = os.getenv(
+    "PAYMENT_API_URL",
+    "https://api.paymentgateway.example.com/v1/notify"
+)
 ```
 
 Konfigurasi kemudian diatur melalui environment variable sebelum aplikasi dijalankan.
@@ -85,7 +88,7 @@ Path tersebut hanya sesuai dengan lingkungan laptop developer dan belum tentu te
 
 **Perbaikan 2:**
 
-Menggunakan environment variable `LOG_PATH` agar lokasi penyimpanan log dapat disesuaikan dengan lingkungan deployment.
+Menggunakan environment variable `LOG_PATH` agar lokasi penyimpanan log dapat disesuaikan dengan lingkungan deployment. Jika tidak diatur, log disimpan di path relatif `logs/app.log`.
 
 Contoh implementasi pada `fixed_app.py`:
 
