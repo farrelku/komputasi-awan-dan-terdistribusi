@@ -2,10 +2,9 @@
 
 Berdasarkan hasil audit terhadap bad_app.py, ditemukan beberapa ketidaksesuaian dengan prinsip Twelve-Factor App pada Factor I (Codebase), Factor II (Dependencies), dan Factor III (Config).
 
-1. Factor I – Codebase: Pengelolaan kode perlu menggunakan satu repository Git sebagai sumber utama agar perubahan dapat dilacak dan digunakan untuk berbagai lingkungan deployment.
-2. Factor II – Dependencies: Library requests digunakan dalam aplikasi, tetapi belum dideklarasikan dalam file dependency. Perbaikannya dilakukan dengan membuat requirements.txt dan mengunci versi library.
-3. Factor III – Config: Informasi database, API key, URL endpoint, dan lokasi file log masih ditulis langsung di dalam kode. Perbaikannya dilakukan dengan memindahkan konfigurasi tersebut ke environment variable.
-   Setelah dilakukan perbaikan pada fixed_app.py, aplikasi berhasil dijalankan menggunakan konfigurasi environment variable. Pengujian juga menunjukkan bahwa aplikasi dapat mendeteksi konfigurasi wajib yang belum diatur, seperti DATABASE_URL. Dengan demikian, perbaikan membuat aplikasi lebih mudah dikelola, lebih aman, dan lebih sesuai dengan prinsip Twelve-Factor App.
+1. Factor I – Codebase: pengelolaan kode pada aplikasi perlu menggunakan satu repository Git sebagai sumber utama. Repository tersebut berfungsi untuk menyimpan, melacak, dan mengelola perubahan kode. Dengan demikian, aplikasi dapat dikembangkan dan digunakan pada berbagai lingkungan deployment dengan basis kode yang konsisten.
+2. Factor II – Dependencies: Aplikasi menggunakan library requests, tetapi library tersebut belum dideklarasikan secara eksplisit. Perbaikan dilakukan dengan membuat file requirements.txt yang mencantumkan library beserta versi yang digunakan. Langkah ini membantu memastikan bahwa seluruh dependency dapat diinstal secara konsisten pada lingkungan pengembangan maupun deployment.
+3. Factor III – Setelah perbaikan diterapkan pada file fixed_app.py, aplikasi berhasil dijalankan menggunakan konfigurasi melalui environment variable. Pengujian juga dilakukan dengan memeriksa kondisi ketika konfigurasi wajib, seperti DATABASE_URL, belum tersedia. Aplikasi dapat mendeteksi konfigurasi yang belum diatur dan memberikan penanganan yang sesuai.
 
 ## Ringkasan Hasil Audit
 
